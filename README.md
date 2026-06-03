@@ -1,7 +1,7 @@
-# 🌍 Azure Landing Zone — Terraform Multi-Environment Infrastructure
+# Azure Landing Zone — Terraform Multi-Environment Infrastructure
 
-> 🏗️ **Production-Ready**, Multi-Environment Azure Infrastructure managed entirely through Terraform.  
-> Deploy isolated **Dev** and **Prod** environments with standardized Resource Groups, Virtual Networks, and Compute instances across Azure's Central US region.
+> **Production-Ready**, Multi-Environment Azure Infrastructure managed entirely through Terraform.
+> Deploy isolated environments with standardized Resource Groups, Virtual Networks, and Compute instances across Azure.
 
 ---
 
@@ -23,68 +23,64 @@
 
 ## 🎯 Overview
 
-This project provisions a complete **Azure Landing Zone** infrastructure across multiple environments using Terraform's modular architecture. Each environment (`dev` and `prod`) is fully isolated with its own:
+This project provides a complete **Azure Landing Zone** infrastructure blueprint across multiple environments using Terraform's modular architecture. Each environment is fully isolated with its own:
 
 - ✅ **Resource Group** — Logical container for all Azure resources
 - ✅ **Virtual Network (VNet)** — Isolated network with dedicated address spaces
 - ✅ **Subnets** — Application and database subnets with service endpoints
-- ✅ **Compute Instances** — Azure Virtual Machines (Ubuntu 22.04 LTS)
+- ✅ **Compute Instances** — Azure Virtual Machines with configurable OS images
 
 ### ✨ Key Features
 
 | Feature | Description |
 |---------|-------------|
-| 🔄 **Multi-Environment** | Separate `dev` and `prod` configurations with identical module structure |
+| 🔄 **Multi-Environment** | Separate configurations with identical module structure |
 | 🧩 **Modular Design** | Reusable Terraform modules for RG, Networking, and Compute |
 | 🏷️ **Tagging Strategy** | Consistent metadata tagging across all resources |
 | 🔐 **Service Endpoints** | Secure connectivity to Azure Storage and SQL services |
 | 📊 **State Isolation** | Independent terraform state per environment |
-| 🌐 **Azure Provider** | HashiCorp Azurerm provider v4.x with feature flags |
+| 🌐 **Azure Provider** | HashiCorp Azurerm provider with version pinning |
 
 ---
 
 ## 🏗️ Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                     Azure Subscription                              │
-│  ┌──────────────────────────┐    ┌──────────────────────────┐      │
-│  │    🟡 Dev Environment     │    │    🟢 Prod Environment    │      │
-│  │   (environment/dev)      │    │  (environment/prod)       │      │
-│  │                          │    │                           │      │
-│  │  📦 rg-landing-zone-dev  │    │  📦 rg-landing-zone-prod  │      │
-│  │     │                    │    │     │                     │      │
-│  │  ┌─▼──────────────┐      │    │  ┌─▼──────────────┐      │      │
-│  │  │  🌐 VNet:      │      │    │  │  🌐 VNet:      │      │      │
-│  │  │  10.1.0.0/16   │      │    │  │  10.2.0.0/16   │      │      │
-│  │  │  ┌─────────┐   │      │    │  │  ┌─────────┐   │      │      │
-│  │  │  │ 📁 snet │   │      │    │  │  │ 📁 snet │   │      │      │
-│  │  │  │  .app   │   │      │    │  │  │  .app   │   │      │      │
-│  │  │  │10.1.1.0/│   │      │    │  │  │10.2.1.0/│   │      │      │
-│  │  │  │   24    │   │      │    │  │  │   24    │   │      │      │
-│  │  │  ├─────────┤   │      │    │  │  ├─────────┤   │      │      │
-│  │  │  │ 📁 snet │   │      │    │  │  │ 📁 snet │   │      │      │
-│  │  │  │   .db   │   │      │    │  │  │  .db    │   │      │      │
-│  │  │  │10.1.2.0/│   │      │    │  │  │10.2.2.0/│   │      │      │
-│  │  │  │   24    │   │      │    │  │  │   24    │   │      │      │
-│  │  │  └─────────┘   │      │    │  │  └─────────┘   │      │      │
-│  │  └────────────────┘      │    │  └────────────────┘      │      │
-│  │                          │    │                           │      │
-│  │  💻 vm-dev-01            │    │  💻 vm-prod-01            │      │
-│  │  Standard_E2s_v3         │    │  Standard_E2s_v3          │      │
-│  └──────────────────────────┘    └──────────────────────────┘      │
-└─────────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-                    ┌─────────────────┐
-                    │  📦 Custom      │
-                    │  Terraform      │
-                    │  Modules        │
-                    │  ─────────────  │
-                    │  01_rg          │
-                    │  02_networking  │
-                    │  03_compute     │
-                    └─────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│                     Azure Subscription                          │
+│  ┌─────────────────────────┐    ┌─────────────────────────┐    │
+│  │    Dev Environment      │    │    Prod Environment     │    │
+│  │   (environment/dev)     │    │  (environment/prod)     │    │
+│  │                         │    │                         │    │
+│  │  📦 Resource Group      │    │  📦 Resource Group      │    │
+│  │     │                   │    │     │                   │    │
+│  │  ┌─▼────────────────┐   │    │  ┌─▼────────────────┐   │    │
+│  │  │  🌐 VNet:        │   │    │  │  🌐 VNet:        │   │    │
+│  │  │  Configurable     │   │    │  │  Configurable     │   │    │
+│  │  │  ┌───────────┐   │    │    │  │  ┌───────────┐   │    │    │
+│  │  │  │ Subnet:   │   │    │    │  │  │ Subnet:   │   │    │    │
+│  │  │  │ .app      │   │    │    │  │  │ .app      │   │    │    │
+│  │  │  ├───────────┤   │    │    │  │  ├───────────┤   │    │    │
+│  │  │  │ Subnet:   │   │    │    │  │  │ Subnet:   │   │    │    │
+│  │  │  │  .db      │   │    │    │  │  │  .db      │   │    │    │
+│  │  │  └───────────┘   │    │    │  │  └───────────┘   │    │    │
+│  │  └──────────────────┘   │    │  └──────────────────┘   │    │
+│  │                         │    │                         │    │
+│  │  💻 VM Instances        │    │  💻 VM Instances        │    │
+│  │  (Configurable)         │    │  (Configurable)         │    │
+│  └─────────────────────────┘    └─────────────────────────┘    │
+└─────────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+                  ┌─────────────────┐
+                  │  Custom        │
+                  │  Terraform      │
+                  │  Modules        │
+                  │  ─────────────  │
+                  │  01_rg          │
+                  │  02_networking  │
+                  │  03_compute     │
+                  └─────────────────┘
 ```
 
 ### 🔑 Environment Isolation
@@ -92,81 +88,77 @@ This project provisions a complete **Azure Landing Zone** infrastructure across 
 | Aspect | Dev Environment | Prod Environment |
 |--------|-----------------|------------------|
 | **Config Path** | `environment/dev/` | `environment/prod/` |
-| **Resource Group** | `rg-landing-zone-dev` | `rg-landing-zone-prod` |
-| **VNet CIDR** | `10.1.0.0/16` | `10.2.0.0/16` |
-| **App Subnet** | `10.1.1.0/24` | `10.2.1.0/24` |
-| **DB Subnet** | `10.1.2.0/24` | `10.2.2.0/24` |
-| **VM Name** | `vm-dev-01` | `vm-prod-01` |
-| **VM Size** | `Standard_E2s_v3` | `Standard_E2s_v3` |
-| **Disk Type** | `Standard_LRS` | `Premium_LRS` |
-| **Public IP** | ✅ Enabled | ❌ Disabled |
-| **Provider Features** | Minimal | Resource Group cleanup enabled |
+| **VNet CIDR** | Configurable | Configurable |
+| **App Subnet** | Configurable | Configurable |
+| **DB Subnet** | Configurable | Configurable |
+| **VM Count** | Configurable | Configurable |
+| **VM Size** | Configurable | Configurable |
+| **Public IP** | Configurable | Configurable |
+| **Disk Tier** | Configurable | Configurable |
+| **Provider Features** | Minimal | Extended |
 
 ---
 
 ## 📂 Project Structure
 
 ```
-├── README.md                                    # 🌟 Project documentation (this file)
+├── README.md                                    # 🌟 Project documentation
+├── .gitignore                                   # 🚫 Ignored files (state, .terraform)
 │
-├── environment/                                 # 📁 Environment-specific configurations
+├── environment/                                 # 📁 Environment configurations
 │   ├── dev/                                     # 🟡 Development environment
-│   │   ├── main.tf                              # 📝 Module calls & resource orchestration
-│   │   ├── variables.tf                         # 🔧 Input variable definitions (types & schemas)
+│   │   ├── main.tf                              # 📝 Module calls & orchestration
+│   │   ├── variables.tf                         # 🔧 Input variable schemas
 │   │   ├── outputs.tf                           # 📤 Output value exports
-│   │   ├── provider.tf                          # 🔌 Terraform & Azure provider configuration
-│   │   ├── terraform.tfvars                     # 📋 Variable values for dev environment
-│   │   ├── terraform.tfstate                    # 💾 Dev state file (track Azure resources)
-│   │   ├── terraform.tfstate.backup             # 💾 State backup snapshot
-│   │   ├── .terraform.lock.hcl                  # 🔒 Provider lock file (pinned versions)
-│   │   └── variables.tf.backup                  # 📦 Variables backup file
+│   │   ├── provider.tf                          # 🔌 Provider configuration
+│   │   └── terraform.tfvars                     # 📋 Variable values (dev)
 │   │
 │   └── prod/                                    # 🟢 Production environment
-│       ├── main.tf                              # 📝 Module calls & resource orchestration
-│       ├── variables.tf                         # 🔧 Input variable definitions (types & schemas)
+│       ├── main.tf                              # 📝 Module calls & orchestration
+│       ├── variables.tf                         # 🔧 Input variable schemas
 │       ├── outputs.tf                           # 📤 Output value exports
-│       ├── provider.tf                          # 🔌 Terraform & Azure provider configuration
-│       ├── terraform.tfvars                     # 📋 Variable values for prod environment
-│       ├── terraform.tfstate                    # 💾 Prod state file (track Azure resources)
-│       ├── terraform.tfstate.backup             # 💾 State backup snapshot
-│       └── .terraform.lock.hcl                  # 🔒 Provider lock file (pinned versions)
+│       ├── provider.tf                          # 🔌 Provider configuration
+│       └── terraform.tfvars                     # 📋 Variable values (prod)
 │
 └── modules/                                     # 📁 Reusable Terraform modules
     │
-    ├── 01_resource_group/                       # 📦 Module: Azure Resource Group
-    │   ├── main.tf                              # 🏗️ Resource group resource definition
-    │   ├── variables.tf                         # 🔤 Module input variables
-    │   └── outputs.tf                           # 📊 Module output values
+    ├── 01_resource_group/                       # 📦 Azure Resource Group
+    │   ├── main.tf                              # 🏗️ Resource group definition
+    │   ├── variables.tf                         # 🔤 Input variables
+    │   ├── outputs.tf                           # 📊 Output values
+    │   └── README.md                            # 📖 Module documentation
     │
-    ├── 02_networking/                           # 🌐 Module: Virtual Network & Subnets
-    │   ├── main.tf                              # 🏗️ VNet, Subnet, DDoS, Delegation resources
-    │   ├── variables.tf                         # 🔤 Module input variables
-    │   └── outputs.tf                           # 📊 Module output values
+    ├── 02_networking/                           # 🌐 Virtual Network & Subnets
+    │   ├── main.tf                              # 🏗️ VNet, Subnet, NSG resources
+    │   ├── variables.tf                         # 🔤 Input variables
+    │   ├── outputs.tf                           # 📊 Output values
+    │   └── README.md                            # 📖 Module documentation
     │
-    └── 03_compute/                              # 💻 Module: Azure Virtual Machines
-        ├── main.tf                              # 🏗️ VM, NIC, OS Disk, Public IP resources
-        ├── variables.tf                         # 🔤 Module input variables
-        └── outputs.tf                           # 📊 Module output values
+    └── 03_compute/                              # 💻 Azure Virtual Machines
+        ├── main.tf                              # 🏗️ VM, NIC, OS Disk resources
+        ├── variables.tf                         # 🔤 Input variables
+        ├── outputs.tf                           # 📊 Output values
+        └── README.md                            # 📖 Module documentation
 ```
 
 ### 📄 File Roles Explained
 
-| File | Environment/Module | Purpose |
-|------|-------------------|---------|
-| `main.tf` | All | Orchestrates module calls — defines which Azure resources to provision |
-| `variables.tf` | All | Declares input variable schemas (types, defaults, descriptions) |
-| `outputs.tf` | All | Exports computed values (resource IDs, names, locations) for consumption |
-| `provider.tf` | All | Configures Terraform CLI version requirements and Azure provider settings |
-| `terraform.tfvars` | dev/prod | Provides concrete values for all variables (environment-specific) |
-| `terraform.tfstate` | dev/prod | **Critical**: Terraform's record of managed Azure resources |
-| `.terraform.lock.hcl` | dev/prod | Cryptographically pinned provider versions for reproducible deployments |
+| File | Purpose |
+|------|---------|
+| `main.tf` | Orchestrates module calls — defines which Azure resources to provision |
+| `variables.tf` | Declares input variable schemas (types, defaults, descriptions) |
+| `outputs.tf` | Exports computed values (resource IDs, names, locations) |
+| `provider.tf` | Configures Terraform CLI version requirements and Azure provider settings |
+| `terraform.tfvars` | Provides concrete values for all variables (environment-specific) |
+| `terraform.tfstate` | **Critical**: Terraform's record of managed Azure resources |
+| `.terraform.lock.hcl` | Cryptographically pinned provider versions for reproducible deployments |
 
 ---
 
 ## 🔧 Prerequisites
 
 | Tool | Minimum Version | Purpose |
-|------|----------------|---------|
+|------|-----------------|---------|
 | 🟦 **Terraform** | `>= 1.5.0` | Infrastructure as Code engine |
 | 🟪 **Azure CLI (`az`)** | Latest | Authentication & management |
 | 🔑 **Azure Account** | — | With Contributor role on target subscription |
@@ -256,7 +248,7 @@ terraform output resource_group_ids
 | `resource_group_name` | `string` | ✅ Yes | — | Parent resource group name |
 | `location` | `string` | ✅ Yes | — | Azure region for network resources |
 | `virtual_network_name` | `string` | ✅ Yes | — | Name of the Azure VNet |
-| `address_space` | `list(string)` | ✅ Yes | — | CIDR blocks for the VNet (e.g., `["10.1.0.0/16"]`) |
+| `address_space` | `list(string)` | ✅ Yes | — | CIDR blocks for the VNet |
 | `subnets` | `list(object({...}))` | ✅ Yes | — | List of subnet configurations |
 | `tags` | `map(string)` | ❌ No | `{}` | Metadata tags for network resources |
 | `ddos_protection_enabled` | `bool` | ❌ No | `false` | Enable Azure DDoS Protection |
@@ -304,24 +296,6 @@ terraform output resource_group_ids
 | `subnet_ids` | `map(map(string))` | Nested map of subnet IDs by VNet and subnet name |
 | `compute_vm_ids` | `map(list(string))` | Map of VM IDs by compute group key |
 
-### 🔍 Dev Environment Outputs Example
-
-```hcl
-resource_group_ids   = { "dev_rg" = "/subscriptions/xxx/resourceGroups/rg-landing-zone-dev" }
-virtual_network_ids  = { "dev_vnet" = "/subscriptions/xxx/resourceGroups/.../providers/Microsoft.Network/virtualNetworks/vnet-landing-zone-dev" }
-subnet_ids           = { "dev_vnet" = { "snet-app" = "...", "snet-db" = "..." } }
-compute_vm_ids       = { "dev_compute" = ["/subscriptions/xxx/.../vm-dev-01"] }
-```
-
-### 🔍 Prod Environment Outputs Example
-
-```hcl
-resource_group_ids   = { "prod_rg" = "/subscriptions/xxx/resourceGroups/rg-landing-zone-prod" }
-virtual_network_ids  = { "prod_vnet" = "/subscriptions/xxx/.../vnet-landing-zone-prod" }
-subnet_ids           = { "prod_vnet" = { "snet-app" = "...", "snet-db" = "..." } }
-compute_vm_ids       = { "prod_compute" = ["/subscriptions/xxx/.../vm-prod-01"] }
-```
-
 ---
 
 ## 🛠️ Operations Guide
@@ -329,9 +303,9 @@ compute_vm_ids       = { "prod_compute" = ["/subscriptions/xxx/.../vm-prod-01"] 
 ### 🔄 Full Lifecycle Commands
 
 ```bash
-# ═══════════════════════════════════════════════════
+# ═══════════════════════════════════
 # 🚀 DEPLOYMENT LIFECYCLE
-# ═══════════════════════════════════════════════════
+# ═══════════════════════════════════
 
 # ── 1️⃣ Initialize ──
 cd environment/dev
@@ -355,9 +329,9 @@ terraform output -raw resource_group_ids
 # ── 7️⃣ Destroy (Delete ALL resources) ──
 terraform destroy -auto-approve -var-file=terraform.tfvars
 
-# ═══════════════════════════════════════════════════
+# ═══════════════════════════════════
 # 🔍 MANAGEMENT COMMANDS
-# ═══════════════════════════════════════════════════
+# ═══════════════════════════════════
 
 # View resource tree
 terraform graph | dot -Tpng > graph.png
@@ -452,22 +426,22 @@ cd environment/prod && terraform destroy -auto-approve -var-file=terraform.tfvar
 | 🏷️ **Resource Tagging** | ✅ | All resources tagged with `environment` and `managed_by` |
 | 🚫 **No Hardcoded Secrets** | ⚠️ | Passwords in `terraform.tfvars` — use Azure Key Vault in production |
 | 🛡️ **DDoS Protection** | ⚙️ | Configurable per environment (default: disabled) |
-| 🔍 **Public IP Control** | ✅ | Dev: enabled / Prod: disabled per security requirements |
-| 💾 **Disk Tier** | ✅ | Prod uses `Premium_LRS`, Dev uses `Standard_LRS` |
+| 🔍 **Public IP Control** | ✅ | Per-environment configurable |
+| 💾 **Disk Tier** | ✅ | Configurable per environment |
 | 📝 **State Backups** | ✅ | `.backup` files preserved for rollback |
 
 ---
 
 ## 📝 Notes
 
-### 🔄 Dev vs Prod Differences
+### 🔄 Customization Guide
 
-| Configuration | Dev | Prod | Reason |
-|--------------|-----|------|--------|
-| `os_disk_storage_account_type` | `Standard_LRS` | `Premium_LRS` | Production performance & durability |
-| `enable_public_ip` | `true` | `false` | Production security — no direct internet access |
-| `prevent_deletion_if_contains_resources` | `false` (default) | `false` (explicit) | Allows prod cleanup without manual intervention |
-| `image_offer` | `UbuntuServer` | `0001-com-ubuntu-server-jammy` | Dev uses default offer; Prod uses specific Ubuntu 22.04 image |
+This template is fully parameterized. To adapt it to your needs:
+
+1. **Modify `.tfvars` files** — Change environment-specific values (CIDRs, VM sizes, counts)
+2. **Add environments** — Copy `environment/dev/` to a new directory (e.g., `staging/`)
+3. **Adjust modules** — Extend module inputs/outputs for additional resource types
+4. **Update tagging** — Customize tags in `variables.tf` to match your organization's standards
 
 ### 📌 Maintenance
 
@@ -483,6 +457,7 @@ cd environment/prod && terraform destroy -auto-approve -var-file=terraform.tfvar
 | State lock errors | Run `terraform force-unlock <LOCK_ID>` |
 | Azure auth errors | Run `az login` and verify subscription |
 | Module path errors | Verify `source` paths in `main.tf` point to correct module directories |
+| Quota exceeded | Reduce `vm_instances` count in `terraform.tfvars` |
 
 ---
 
