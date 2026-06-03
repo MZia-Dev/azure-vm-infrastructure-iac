@@ -1,0 +1,56 @@
+version: 0.1
+
+resources:
+  # ════ Resource Group - No monthly cost ════
+  - name: rg-landing-zone-dev
+    provider: azure
+    type: azure_resource_group
+
+  # ════ Networking (VNet, Subnets, Public IPs) - Minimal cost ════
+  - name: vnet-landing-zone-dev
+    provider: azure
+    type: azure_virtual_network
+    region: centralus
+    metadata:
+      address_space: ["10.1.0.0/16"]
+
+  - name: vnet-landing-zone-dev_nat_gateway
+    provider: azure
+    type: azure_nat_gateway
+    region: centralus
+
+  - name: frontend-01_public_ip
+    provider: azure
+    type: azure_public_ip
+    region: centralus
+    metadata:
+      sku: "Standard"
+      tier: "Regional"
+
+  # ════ Compute - Frontend VM (Dev) ════
+  - name: frontend-01
+    provider: azure
+    type: azure_virtual_machine
+    region: centralus
+    metadata:
+      instance_type: "Standard_E2s_v3"
+      quantity: 1
+      os_type: "Linux"
+      os_disk:
+        type: "Standard_LRS"
+        size_gb: 128
+      public_ip: true
+
+  # ════ Compute - Backend VM (Dev) ════
+  - name: backend-01
+    provider: azure
+    type: azure_virtual_machine
+    region: centralus
+    metadata:
+      instance_type: "Standard_E2s_v3"
+      quantity: 1
+      os_type: "Linux"
+      os_disk:
+        type: "Standard_LRS"
+        size_gb: 128
+      public_ip: false

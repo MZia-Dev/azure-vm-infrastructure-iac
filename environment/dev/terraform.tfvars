@@ -112,3 +112,23 @@ compute_instances = {
     }
   }
 }
+
+# ──────────────────────────────────────────────────────────
+# 🔐 Key Vault Configuration
+# 🎯 Defines the Key Vault for storing VM passwords and secrets.
+#    Secrets are auto-generated from the passwords in vm_passwords.
+# ──────────────────────────────────────────────────────────
+key_vault = {
+  key_vault_name         = "kv-dev-landing-zone"
+  resource_group_name    = "rg-landing-zone-dev"
+  location               = "centralus"
+  tenant_id              = "20f70650-545g-42e4-b7a8-227a8c2f5d23"  # ← Replace with your Azure Tenant ID
+  object_id              = "00000000-0000-0000-0000-000000000000"  # ← Replace with your SP Object ID
+  sku_name               = "standard"
+  allowed_ip_ranges      = []
+  vm_passwords = {
+    "frontend-01-admin-password" = "P@ssword123!"
+    "backend-01-admin-password"  = "P@ssword123!"
+  }
+  secret_expiration_date = "2030-12-31T23:59:59Z"
+}

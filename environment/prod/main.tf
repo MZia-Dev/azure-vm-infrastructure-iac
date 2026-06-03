@@ -56,3 +56,23 @@ module "compute" {
   vm_instances        = each.value.vm_instances
   tags                = each.value.tags
 }
+
+# ──────────────────────────────────────────────────────────
+# 🔐 Module: Key Vault (04_key_vault)
+# 🎯 Creates Azure Key Vault for secret management.
+# 🔄 Created in the admin RG to store VM admin passwords.
+# ──────────────────────────────────────────────────────────
+module "key_vault" {
+  source = "../../modules/04_key_vault"
+
+  key_vault_name    = var.key_vault_name
+  resource_group_name = module.resource_groups["admin"].name
+  location          = module.resource_groups["admin"].location
+  tenant_id         = var.tenant_id
+  object_id         = var.object_id
+  sku_name          = "standard"
+
+  vm_passwords     = var.key_vault_vm_passwords
+  secret_expiration_date = var.key_vault_secret_expiry
+  allowed_ip_ranges = var.allowed_ip_ranges
+}

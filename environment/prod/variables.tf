@@ -75,3 +75,38 @@ variable "compute_instances" {
     tags = map(string)
   }))
 }
+
+# ──────────────────────────────────────────────────────────
+# 🔐 Variable: Key Vault
+# 🎯 Configuration for Azure Key Vault to store VM secrets.
+# ──────────────────────────────────────────────────────────
+variable "key_vault_name" {
+  description = "Name of the Azure Key Vault."
+  type        = string
+}
+
+variable "key_vault_vm_passwords" {
+  description = "Map of VM names to passwords for Key Vault secrets."
+  type        = map(string)
+}
+
+variable "key_vault_secret_expiry" {
+  description = "Expiration date for Key Vault secrets in UTC format."
+  type        = string
+}
+
+variable "allowed_ip_ranges" {
+  description = "List of IP addresses allowed to access Key Vault."
+  type        = list(string)
+  default     = []
+}
+
+variable "tenant_id" {
+  description = "Azure tenant ID for Key Vault and resource creation."
+  type        = string
+}
+
+variable "object_id" {
+  description = "Object ID of the principal for Key Vault access policy."
+  type        = string
+}
