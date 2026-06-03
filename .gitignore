@@ -1,0 +1,32 @@
+# Terraform state files
+*.tfstate
+*.tfstate.*
+
+# Terraform directory
+.terraform/
+.terraformrc
+
+# Crash logs
+crash.log
+
+# Terraform logs
+*.tfplan
+*.log
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Azure CLI
+.az/
+
+# Vendor directories
+vendor/
+*.pkl
