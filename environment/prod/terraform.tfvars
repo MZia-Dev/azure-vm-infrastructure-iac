@@ -146,3 +146,19 @@ compute_instances = {
     }
   }
 }
+
+# ──────────────────────────────────────────────────────────
+# 🔐 Key Vault Configuration (Prod)
+# 🎯 Defines Key Vault for secret management.
+# ──────────────────────────────────────────────────────────
+key_vault_name              = "kv-landing-zone-prod"
+key_vault_vm_passwords      = {
+  frontend-01 = "P@ssword123!"
+  frontend-02 = "P@ssword123!"
+  backend-01  = "P@ssword123!"
+  backend-02  = "P@ssword123!"
+}
+key_vault_secret_expiry     = "2027-01-01T00:00:00Z"
+allowed_ip_ranges           = []
+tenant_id                   = "<YOUR_TENANT_ID>"
+object_id                   = "<YOUR_OBJECT_ID>"

@@ -27,6 +27,9 @@ Thumbs.db
 # Azure CLI
 .az/
 
+# Terraform lock files
+*.terraform.lock.hcl
+
 # Vendor directories
 vendor/
 *.pkl

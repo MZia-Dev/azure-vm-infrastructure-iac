@@ -37,6 +37,26 @@ variable "virtual_networks" {
 }
 
 # ──────────────────────────────────────────────────────────
+# 🔐 Variable: Key Vault
+# 🎯 Defines the structure for the Azure Key Vault configuration
+#    in this environment. Used to store and manage secrets.
+# ──────────────────────────────────────────────────────────
+variable "key_vault" {
+  description = "Key Vault configuration for this environment."
+  type = object({
+    key_vault_name         = string
+    resource_group_name    = string
+    location               = string
+    tenant_id              = string
+    object_id              = string
+    sku_name               = optional(string, "standard")
+    allowed_ip_ranges      = optional(list(string), [])
+    vm_passwords           = map(string)
+    secret_expiration_date = optional(string, "2030-12-31T23:59:59Z")
+  })
+}
+
+# ──────────────────────────────────────────────────────────
 # 💻 Variable: Compute Instances
 # 🎯 Defines the structure for all Azure Virtual Machine
 #    groups in this environment. Each compute group contains

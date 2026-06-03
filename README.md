@@ -15,15 +15,17 @@ This project provides a complete **Azure Landing Zone** infrastructure blueprint
 | 🌐 **Virtual Network (VNet)** | Isolated network with dedicated address spaces |
 | 🏠 **Subnets** | Application and database subnets with service endpoints |
 | 💻 **Compute Instances** | Azure Virtual Machines with configurable OS images |
+| 🔐 **Key Vault** | Azure Key Vault with RBAC-based secret management |
 
 ### ✨ Key Features
 
 | Feature | Description |
 |---------|-------------|
 | 🔄 **Multi-Environment** | Separate configurations with identical module structure |
-| 🧩 **Modular Design** | Reusable Terraform modules for RG, Networking, and Compute |
+| 🧩 **Modular Design** | Reusable Terraform modules for RG, Networking, Compute, and Key Vault |
 | 🏷️ **Tagging Strategy** | Consistent metadata tagging across all resources |
 | 🔐 **Service Endpoints** | Secure connectivity to Azure Storage and SQL services |
+| 🔑 **Secret Management** | Enterprise Key Vault with RBAC and programmatic secrets |
 | 📊 **State Isolation** | Independent terraform state per environment |
 | 🌐 **Azure Provider** | HashiCorp Azurerm provider with version pinning |
 
@@ -55,16 +57,17 @@ This project provides a complete **Azure Landing Zone** infrastructure blueprint
 │  └──────────────────────────────┘    └────────────────────────┘ │
 └─────────────────────────────────────────────────────────────────┘
                             │
-                            ▼
-                  ┌───────────────────┐
-                  │  Custom           │
-                  │  Terraform         │
-                  │  Modules           │
-                  │  ───────────────── │
-                  │  01_resource_group │
-                  │  02_networking     │
-                  │  03_compute        │
-                  └───────────────────┘
+                             ▼
+                   ┌───────────────────┐
+                   │  Custom           │
+                   │  Terraform         │
+                   │  Modules           │
+                   │  ───────────────── │
+                   │  01_resource_group │
+                   │  02_networking     │
+                   │  03_compute        │
+                   │  04_key_vault      │
+                   └───────────────────┘
 ```
 
 ---
@@ -104,12 +107,17 @@ This project provides a complete **Azure Landing Zone** infrastructure blueprint
     │   ├── outputs.tf                           # 📊 Output values
     │   └── README.md                            # 📖 Module documentation
     │
-    └── 03_compute/                              # 💻 Azure Virtual Machines
-        ├── main.tf                              # 🏗️ VM, NIC, OS Disk resources
-        ├── variables.tf                         # 🔤 Input variables
-        ├── outputs.tf                           # 📊 Output values
-        └── README.md                            # 📖 Module documentation
-```
+     ├── 03_compute/                              # 💻 Azure Virtual Machines
+     │   ├── main.tf                              # 🏗️ VM, NIC, OS Disk resources
+     │   ├── variables.tf                         # 🔤 Input variables
+     │   ├── outputs.tf                           # 📊 Output values
+     │   └── README.md                            # 📖 Module documentation
+     │
+     └── 04_key_vault/                            # 🔐 Azure Key Vault (Secrets)
+         ├── main.tf                              # 🏗️ Key Vault, secrets, RBAC resources
+         ├── variables.tf                         # 🔤 Input variables
+         └── README.md                            # 📖 Module documentation
+ ```
 
 ### 📄 File Roles Explained
 
@@ -198,7 +206,7 @@ terraform output resource_group_ids
 
 ## 📥 Inputs (Variables)
 
-### 📦 Resource Group Variables
+###  Resource Group Variables
 
 | Variable | Type | Required | Default | Description |
 |----------|------|----------|---------|-------------|
@@ -233,7 +241,7 @@ terraform output resource_group_ids
 
 ---
 
-## 📤 Outputs
+## � Outputs
 
 ### All Environments Export
 
@@ -243,6 +251,16 @@ terraform output resource_group_ids
 | `virtual_network_ids` | `map(string)` | Map of VNet IDs by key |
 | `subnet_ids` | `map(map(string))` | Nested map of subnet IDs by VNet and subnet name |
 | `compute_vm_ids` | `map(list(string))` | Map of VM IDs by compute group key |
+| `key_vault_ids` | `map(string)` | Map of Key Vault resource IDs by environment key |
+
+### � Key Vault Scaled Secret Management
+
+Each environment tier dynamically provisions its own isolated Key Vault instance. Secrets are provisioned programmatically through compute loop integration — the number of Key Vault secrets directly scales with the number of compute instances.
+
+| Environment | Key Vault | Secrets Source | Secret Count |
+|------|------|-------|------|
+| Dev | `kv-dev-{random}` | `vm_passwords_map` | Equal to `vm_instances` count |
+| Prod | `kv-prod-{random}` | `vm_passwords_map` | Equal to `vm_instances` count |
 
 ---
 
@@ -301,16 +319,16 @@ cd environment/prod && terraform plan   # Prod preview
 ### ⚡ Quick Scripts
 
 ```bash
-# 🟡 Deploy Dev Environment (one-liner)
+# � Deploy Dev Environment (one-liner)
 cd environment/dev && terraform init -reconfigure -var-file=terraform.tfvars && terraform apply -auto-approve
 
-# 🟢 Deploy Prod Environment (one-liner)
+# � Deploy Prod Environment (one-liner)
 cd environment/prod && terraform init -reconfigure -var-file=terraform.tfvars && terraform apply -auto-approve
 
-# 🗑️ Destroy Dev Environment
+# �️ Destroy Dev Environment
 cd environment/dev && terraform destroy -auto-approve -var-file=terraform.tfvars
 
-# 🗑️ Destroy Prod Environment
+# �️ Destroy Prod Environment
 cd environment/prod && terraform destroy -auto-approve -var-file=terraform.tfvars
 ```
 
@@ -355,7 +373,7 @@ cd environment/prod && terraform destroy -auto-approve -var-file=terraform.tfvar
 > **Purpose**: Deploys Azure Virtual Machines with configurable OS images, networking, and disk settings.
 
 | Inputs | Type | Description |
-|--------|------|-------------|
+|-----|-- ---|------|-------------|
 | `resource_group_name` | `string` | Parent RG name |
 | `location` | `string` | Azure region |
 | `subnet_id` | `string` | Target subnet |
@@ -366,7 +384,26 @@ cd environment/prod && terraform destroy -auto-approve -var-file=terraform.tfvar
 
 ---
 
-## 🔒 Security & Best Practices
+### 04 — `key_vault` 🔐
+
+> **Purpose**: Provisions Azure Key Vault with RBAC-based access control and dynamic secret management using programmatic loops for enterprise-grade credential storage.
+
+| Inputs | Type | Description |
+|-----|-- ---|------|-------------|
+| `key_vault_name` | `string` | Globally unique Key Vault name |
+| `resource_group_name` | `string` | Parent RG name |
+| `location` | `string` | Azure region |
+| `tenant_id` | `string` | Azure AD tenant ID |
+| `object_id` | `string` | Service principal Object ID |
+| `vm_passwords` | `map(string)` | VM admin passwords to store |
+| `sku_name` | `string` | Pricing tier |
+| `tags` | `map(string)` | Resource tags |
+
+**Outputs**: Key Vault secrets accessed via Azure CLI/SDK (no explicit Terraform outputs)
+
+---
+
+## � Security & Best Practices
 
 | Practice | Status | Notes |
 |----------|--------|-------|

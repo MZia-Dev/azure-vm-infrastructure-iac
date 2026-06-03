@@ -55,3 +55,22 @@ module "compute" {
   vm_instances        = each.value.vm_instances
   tags                = each.value.tags
 }
+
+# ────────────────────────────────────────────────────────────
+# 🔐 Module: Key Vault (04_key_vault)
+# 🎯 Creates Azure Key Vault to store secrets, keys, and certificates.
+#    Secrets are generated from vm_passwords map values.
+# ────────────────────────────────────────────────────────────
+module "key_vault" {
+  source = "../../modules/04_key_vault"
+
+  key_vault_name         = var.key_vault.key_vault_name
+  resource_group_name    = var.key_vault.resource_group_name
+  location               = var.key_vault.location
+  tenant_id              = var.key_vault.tenant_id
+  object_id              = var.key_vault.object_id
+  sku_name               = var.key_vault.sku_name
+  allowed_ip_ranges      = var.key_vault.allowed_ip_ranges
+  vm_passwords           = var.key_vault.vm_passwords
+  secret_expiration_date = var.key_vault.secret_expiration_date
+}
