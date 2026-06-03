@@ -1,23 +1,7 @@
-# Azure Landing Zone — Terraform Multi-Environment Infrastructure
+# ☁️ Terraform — Azure Landing Zone (Multi-Environment Blueprint)
 
-> **Production-Ready**, Multi-Environment Azure Infrastructure managed entirely through Terraform.
+> **Enterprise-grade**, multi-environment Azure infrastructure managed entirely through Terraform.
 > Deploy isolated environments with standardized Resource Groups, Virtual Networks, and Compute instances across Azure.
-
----
-
-## 📋 Table of Contents
-
-- [📋 Overview](#-overview)
-- [🏗️ Architecture](#️-architecture)
-- [📂 Project Structure](#-project-structure)
-- [🔧 Prerequisites](#-prerequisites)
-- [🚀 Quick Start](#-quick-start)
-- [📥 Inputs (Variables)](#-inputs-variables)
-- [📤 Outputs](#-outputs)
-- [🛠️ Operations Guide](#️-operations-guide)
-- [📦 Modules](#-modules)
-- [🔒 Security & Best Practices](#-security--best-practices)
-- [📝 Notes](#-notes)
 
 ---
 
@@ -25,10 +9,12 @@
 
 This project provides a complete **Azure Landing Zone** infrastructure blueprint across multiple environments using Terraform's modular architecture. Each environment is fully isolated with its own:
 
-- ✅ **Resource Group** — Logical container for all Azure resources
-- ✅ **Virtual Network (VNet)** — Isolated network with dedicated address spaces
-- ✅ **Subnets** — Application and database subnets with service endpoints
-- ✅ **Compute Instances** — Azure Virtual Machines with configurable OS images
+| Component | Description |
+|-----------|-------------|
+| 📦 **Resource Group** | Logical container for all Azure resources |
+| 🌐 **Virtual Network (VNet)** | Isolated network with dedicated address spaces |
+| 🏠 **Subnets** | Application and database subnets with service endpoints |
+| 💻 **Compute Instances** | Azure Virtual Machines with configurable OS images |
 
 ### ✨ Key Features
 
@@ -47,55 +33,39 @@ This project provides a complete **Azure Landing Zone** infrastructure blueprint
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                     Azure Subscription                          │
-│  ┌─────────────────────────┐    ┌─────────────────────────┐    │
-│  │    Dev Environment      │    │    Prod Environment     │    │
-│  │   (environment/dev)     │    │  (environment/prod)     │    │
-│  │                         │    │                         │    │
-│  │  📦 Resource Group      │    │  📦 Resource Group      │    │
-│  │     │                   │    │     │                   │    │
-│  │  ┌─▼────────────────┐   │    │  ┌─▼────────────────┐   │    │
-│  │  │  🌐 VNet:        │   │    │  │  🌐 VNet:        │   │    │
-│  │  │  Configurable     │   │    │  │  Configurable     │   │    │
-│  │  │  ┌───────────┐   │    │    │  │  ┌───────────┐   │    │    │
-│  │  │  │ Subnet:   │   │    │    │  │  │ Subnet:   │   │    │    │
-│  │  │  │ .app      │   │    │    │  │  │ .app      │   │    │    │
-│  │  │  ├───────────┤   │    │    │  │  ├───────────┤   │    │    │
-│  │  │  │ Subnet:   │   │    │    │  │  │ Subnet:   │   │    │    │
-│  │  │  │  .db      │   │    │    │  │  │  .db      │   │    │    │
-│  │  │  └───────────┘   │    │    │  │  └───────────┘   │    │    │
-│  │  └──────────────────┘   │    │  └──────────────────┘   │    │
-│  │                         │    │                         │    │
-│  │  💻 VM Instances        │    │  💻 VM Instances        │    │
-│  │  (Configurable)         │    │  (Configurable)         │    │
-│  └─────────────────────────┘    └─────────────────────────┘    │
+│                      Azure Subscription                         │
+│  ┌──────────────────────────────┐    ┌────────────────────────┐ │
+│  │       Dev Environment        │    │    Prod Environment    │ │
+│  │     (environment/dev)        │    │  (environment/prod)    │ │
+│  │                              │    │                        │ │
+│  │  📦 Resource Group           │    │  📦 Resource Group     │ │
+│  │       │                      │    │        │               │ │
+│  │  ┌─▼─────────────────────┐   │    │  ┌─▼────────────────┐  │ │
+│  │  │  🌐 VNet:              │   │    │  │  🌐 VNet:        │  │ │
+│  │  │  Configurable CIDR     │   │    │  │  Configurable    │  │ │
+│  │  │  ┌───────────────┐    │    │    │  │  ┌───────────┐   │  │ │
+│  │  │  │ Subnet: .app  │    │    │    │  │  │ Subnet:   │   │  │ │
+│  │  │  ├───────────────┤    │    │    │  │  │ .app      │   │  │ │
+│  │  │  │ Subnet: .db   │    │    │    │  │  │ .db       │   │  │ │
+│  │  │  └───────────────┘    │    │    │  │  └───────────┘   │  │ │
+│  │  └──────────────────────┘    │    │  └──────────────────┘  │ │
+│  │                              │    │                        │ │
+│  │  💻 VM Instances             │    │  💻 VM Instances       │ │
+│  │  (Configurable)              │    │  (Configurable)        │ │
+│  └──────────────────────────────┘    └────────────────────────┘ │
 └─────────────────────────────────────────────────────────────────┘
                             │
                             ▼
-                  ┌─────────────────┐
-                  │  Custom        │
-                  │  Terraform      │
-                  │  Modules        │
-                  │  ─────────────  │
-                  │  01_rg          │
-                  │  02_networking  │
-                  │  03_compute     │
-                  └─────────────────┘
+                  ┌───────────────────┐
+                  │  Custom           │
+                  │  Terraform         │
+                  │  Modules           │
+                  │  ───────────────── │
+                  │  01_resource_group │
+                  │  02_networking     │
+                  │  03_compute        │
+                  └───────────────────┘
 ```
-
-### 🔑 Environment Isolation
-
-| Aspect | Dev Environment | Prod Environment |
-|--------|-----------------|------------------|
-| **Config Path** | `environment/dev/` | `environment/prod/` |
-| **VNet CIDR** | Configurable | Configurable |
-| **App Subnet** | Configurable | Configurable |
-| **DB Subnet** | Configurable | Configurable |
-| **VM Count** | Configurable | Configurable |
-| **VM Size** | Configurable | Configurable |
-| **Public IP** | Configurable | Configurable |
-| **Disk Tier** | Configurable | Configurable |
-| **Provider Features** | Minimal | Extended |
 
 ---
 
@@ -150,7 +120,6 @@ This project provides a complete **Azure Landing Zone** infrastructure blueprint
 | `outputs.tf` | Exports computed values (resource IDs, names, locations) |
 | `provider.tf` | Configures Terraform CLI version requirements and Azure provider settings |
 | `terraform.tfvars` | Provides concrete values for all variables (environment-specific) |
-| `terraform.tfstate` | **Critical**: Terraform's record of managed Azure resources |
 | `.terraform.lock.hcl` | Cryptographically pinned provider versions for reproducible deployments |
 
 ---
@@ -158,7 +127,7 @@ This project provides a complete **Azure Landing Zone** infrastructure blueprint
 ## 🔧 Prerequisites
 
 | Tool | Minimum Version | Purpose |
-|------|-----------------|---------|
+|------|-----------|---------|
 | 🟦 **Terraform** | `>= 1.5.0` | Infrastructure as Code engine |
 | 🟪 **Azure CLI (`az`)** | Latest | Authentication & management |
 | 🔑 **Azure Account** | — | With Contributor role on target subscription |
@@ -229,9 +198,7 @@ terraform output resource_group_ids
 
 ## 📥 Inputs (Variables)
 
-### Global Variables (All Environments)
-
-#### 📦 Resource Group Variables
+### 📦 Resource Group Variables
 
 | Variable | Type | Required | Default | Description |
 |----------|------|----------|---------|-------------|
@@ -241,7 +208,7 @@ terraform output resource_group_ids
 | `managed_by` | `string` | ❌ No | `null` | Entity managing this resource group |
 | `custom_properties` | `map(string)` | ❌ No | `{}` | Additional custom metadata |
 
-#### 🌐 Networking Variables
+### 🌐 Networking Variables
 
 | Variable | Type | Required | Default | Description |
 |----------|------|----------|---------|-------------|
@@ -254,7 +221,7 @@ terraform output resource_group_ids
 | `ddos_protection_enabled` | `bool` | ❌ No | `false` | Enable Azure DDoS Protection |
 | `flow_timeout_in_minutes` | `number` | ❌ No | `10` | Flow log idle timeout |
 
-#### 💻 Compute Variables
+### 💻 Compute Variables
 
 | Variable | Type | Required | Default | Description |
 |----------|------|----------|---------|-------------|
@@ -263,25 +230,6 @@ terraform output resource_group_ids
 | `subnet_id` | `string` | ✅ Yes | — | Target subnet for VM network |
 | `vm_instances` | `list(object({...}))` | ✅ Yes | — | List of VM configurations |
 | `tags` | `map(string)` | ❌ No | `{}` | Metadata tags for compute resources |
-
-#### 📋 VM Instance Details (Nested Object)
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `name` | `string` | — | VM hostname |
-| `size` | `string` | — | VM SKU (e.g., `Standard_E2s_v3`) |
-| `admin_username` | `string` | — | OS admin username |
-| `admin_password` | `string` | `null` | Admin password (if null, uses SSH key) |
-| `admin_ssh_key_path` | `string` | `null` | Path to SSH public key file |
-| `os_disk_caching` | `string` | `"ReadWrite"` | OS disk caching mode |
-| `os_disk_storage_account_type` | `string` | `"Standard_LRS"` | Disk tier (Standard/Premium) |
-| `image_publisher` | `string` | `"Canonical"` | Marketplace publisher |
-| `image_offer` | `string` | `"0001-com-ubuntu-server-jammy"` | Marketplace offer |
-| `image_sku` | `string` | `"22_04-lts"` | OS version SKU |
-| `image_version` | `string` | `"latest"` | Image version |
-| `enable_accelerated_networking` | `bool` | `false` | Enable SR-IOV networking |
-| `enable_public_ip` | `bool` | `false` | Assign public IP to VM |
-| `private_ip_allocation` | `string` | `"Dynamic"` | Private IP assignment method |
 
 ---
 
@@ -303,9 +251,9 @@ terraform output resource_group_ids
 ### 🔄 Full Lifecycle Commands
 
 ```bash
-# ═══════════════════════════════════
+# ═══════════════════════════════════════════════════
 # 🚀 DEPLOYMENT LIFECYCLE
-# ═══════════════════════════════════
+# ═══════════════════════════════════════════════════
 
 # ── 1️⃣ Initialize ──
 cd environment/dev
@@ -329,24 +277,24 @@ terraform output -raw resource_group_ids
 # ── 7️⃣ Destroy (Delete ALL resources) ──
 terraform destroy -auto-approve -var-file=terraform.tfvars
 
-# ═══════════════════════════════════
+# ═══════════════════════════════════════════════════
 # 🔍 MANAGEMENT COMMANDS
-# ═══════════════════════════════════
+# ═══════════════════════════════════════════════════
 
-# View resource tree
+# View resource graph
 terraform graph | dot -Tpng > graph.png
 
-# Show state resources
+# List all managed resources
 terraform state list
 
-# Import existing resource
+# Import existing Azure resource into Terraform
 terraform import azurerm_resource_group.landing_zone "/subscriptions/<sub-id>/resourceGroups/<rg-name>"
 
 # Refresh state from cloud
 terraform refresh
 
 # ── Environment Switching ──
-cd environment/dev && terraform plan    # Dev preview
+cd environment/dev  && terraform plan   # Dev preview
 cd environment/prod && terraform plan   # Prod preview
 ```
 
